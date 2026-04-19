@@ -1,0 +1,1452 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>フラッシュカード</title>
+    <link rel="manifest" href="manifest.json">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #FFF8E8;
+            min-height: 100vh;
+            color: #674636;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            color: #674636;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(103, 70, 54, 0.1);
+        }
+        
+        .nav-tabs {
+            display: flex;
+            background: #F7EED3;
+            border-radius: 10px;
+            padding: 5px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 8px rgba(103, 70, 54, 0.1);
+        }
+        
+        .nav-tab {
+            flex: 1;
+            padding: 15px;
+            background: none;
+            border: none;
+            color: #674636;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-size: 16px;
+        }
+        
+        .nav-tab.active {
+            background: #AAB396;
+            color: #FFF8E8;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(103, 70, 54, 0.2);
+        }
+        
+        .tab-content {
+            display: none;
+            background: #F7EED3;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(103, 70, 54, 0.1);
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .card {
+            background: #FFF8E8;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(103, 70, 54, 0.1);
+        }
+        
+        .flashcard {
+            width: 100%;
+            height: 300px;
+            perspective: 1000px;
+            margin: 20px auto;
+        }
+        
+        .flashcard-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+            cursor: pointer;
+        }
+        
+        .flashcard.flipped .flashcard-inner {
+            transform: rotateY(180deg);
+        }
+        
+        .flashcard-front, .flashcard-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .flashcard-front {
+            background: #AAB396;
+            color: #FFF8E8;
+        }
+        
+        .flashcard-back {
+            background: #F7EED3;
+            color: #674636;
+            transform: rotateY(180deg);
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #674636;
+        }
+        
+        .input-group input, .input-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #AAB396;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+            background: #FFF8E8;
+            color: #674636;
+        }
+        
+        .input-group input:focus, .input-group textarea:focus {
+            outline: none;
+            border-color: #674636;
+        }
+        
+        .input-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+        
+        .btn {
+            background: #AAB396;
+            color: #FFF8E8;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 5px;
+            transition: all 0.3s ease;
+            display: inline-block;
+            text-decoration: none;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(103, 70, 54, 0.2);
+            background: #98a085;
+        }
+        
+        .btn-secondary {
+            background: #674636;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a3d30;
+        }
+        
+        .btn-danger {
+            background: #d32f2f;
+        }
+        
+        .btn-danger:hover {
+            background: #c62828;
+        }
+        
+        .btn-success {
+            background: #388e3c;
+        }
+        
+        .btn-success:hover {
+            background: #2e7d32;
+        }
+        
+        .card-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .card-item {
+            background: #FFF8E8;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-left: 4px solid #AAB396;
+        }
+        
+        .card-item h4 {
+            color: #674636;
+            margin-bottom: 5px;
+        }
+        
+        .card-item p {
+            color: #674636;
+            margin-bottom: 10px;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: #FFF8E8;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 20px 0;
+            border: 2px solid #AAB396;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: #AAB396;
+            transition: width 0.3s ease;
+        }
+        
+        .study-controls {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .dataset-selector {
+            margin-bottom: 20px;
+        }
+        
+        .dataset-selector select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #AAB396;
+            border-radius: 8px;
+            font-size: 16px;
+            background: #FFF8E8;
+            color: #674636;
+        }
+        
+        .file-input {
+            margin-bottom: 20px;
+        }
+        
+        .file-input input[type="file"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px dashed #AAB396;
+            border-radius: 8px;
+            background: #FFF8E8;
+            color: #674636;
+        }
+        
+        .alert {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-weight: 500;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            max-width: 500px;
+            width: auto;
+        }
+        
+        .alert-success {
+            background: #e8f4e6;
+            color: #2e7d32;
+            border: 1px solid #4caf50;
+        }
+        
+        .alert-error {
+            background: #ffebee;
+            color: #c62828;
+            border: 1px solid #f44336;
+        }
+        
+        .flag-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .flag-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 2px solid;
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .flag-btn.flag-o {
+            background: #4caf50;
+            color: white;
+            border-color: #4caf50;
+        }
+        
+        .flag-btn.flag-x {
+            background: #f44336;
+            color: white;
+            border-color: #f44336;
+        }
+        
+        .flag-btn.flag-exclamation {
+            background: #ff9800;
+            color: white;
+            border-color: #ff9800;
+        }
+        
+        .flag-btn.inactive {
+            background: #f5f5f5;
+            color: #999;
+            border-color: #ddd;
+        }
+        
+        .flag-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        
+        .filter-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #F7EED3;
+            border-radius: 10px;
+        }
+        
+        .filter-controls label {
+            font-weight: 600;
+            color: #674636;
+        }
+        
+        .filter-flags {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .filter-flag {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            border: 2px solid;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        
+        .filter-flag.active {
+            transform: scale(1.1);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            border-width: 3px;
+        }
+        
+        .filter-flag.inactive {
+            opacity: 0.4;
+            transform: scale(0.9);
+        }
+        
+        .card-flag-display {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 2px solid;
+            font-size: 16px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .nav-tab {
+                font-size: 14px;
+                padding: 12px;
+            }
+            
+            .tab-content {
+                padding: 20px;
+            }
+            
+            .flashcard {
+                height: 250px;
+            }
+            
+            .flashcard-front, .flashcard-back {
+                font-size: 20px;
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 フラッシュカード</h1>
+        </div>
+        
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="showTab('study')">学習</button>
+            <button class="nav-tab" onclick="showTab('create')">作成</button>
+            <button class="nav-tab" onclick="showTab('manage')">管理</button>
+        </div>
+        
+        <!-- 学習タブ -->
+        <div id="study" class="tab-content active">
+            <div class="dataset-selector">
+                <label for="studyDataset">学習するデータセット:</label>
+                <select id="studyDataset" onchange="loadStudyDataset()">
+                    <option value="">データセットを選択してください</option>
+                </select>
+            </div>
+            
+            <div id="studyArea" style="display: none;">
+                <div class="filter-controls">
+                    <label>フィルター:</label>
+                    <div class="filter-flags">
+                        <div class="filter-flag flag-o" id="filterO" onclick="toggleFilter('o')" title="正解">○</div>
+                        <div class="filter-flag flag-x" id="filterX" onclick="toggleFilter('x')" title="不正解">×</div>
+                        <div class="filter-flag flag-exclamation" id="filterExclamation" onclick="toggleFilter('!')" title="要注意">!</div>
+                        <div class="filter-flag inactive" id="filterNone" onclick="toggleFilter('none')" title="フラグなし">−</div>
+                        <button class="btn btn-secondary" onclick="clearFilters()" style="margin-left: 10px;">全て</button>
+                    </div>
+                </div>
+                
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div id="progressText" style="text-align: center; margin-bottom: 20px;"></div>
+                
+                <div class="flashcard" id="flashcard" onclick="handleCardClick()">
+                    <div class="flashcard-inner" id="flashcardInner">
+                        <div class="flashcard-front" id="cardFront">
+                            <div class="card-flag-display" id="cardFlagFront"></div>
+                        </div>
+                        <div class="flashcard-back" id="cardBack">
+                            <div class="card-flag-display" id="cardFlagBack"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="flag-buttons">
+                    <button class="flag-btn flag-o" onclick="setCardFlag('o')" title="正解">○</button>
+                    <button class="flag-btn flag-x" onclick="setCardFlag('x')" title="不正解">×</button>
+                    <button class="flag-btn flag-exclamation" onclick="setCardFlag('!')" title="要注意">!</button>
+                    <button class="flag-btn inactive" onclick="clearCardFlag()" title="フラグをクリア">−</button>
+                </div>
+                
+                <div class="study-controls">
+                    <button class="btn btn-secondary" onclick="prevCard()">← 前のカード</button>
+                    <button class="btn" onclick="flipCard()">カードを反転</button>
+                    <button class="btn btn-secondary" onclick="nextCard()">次のカード →</button>
+                </div>
+                
+                <div style="text-align: center; margin-top: 20px;">
+                    <button class="btn btn-success" onclick="shuffleCards()">シャッフル</button>
+                    <button class="btn btn-secondary" onclick="resetStudy()">最初から</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 作成タブ -->
+        <div id="create" class="tab-content">
+            <div class="card">
+                <h3 id="createTitle">新しいデータセットを作成</h3>
+                <div class="input-group">
+                    <label for="editDataset">既存のデータセットを編集:</label>
+                    <select id="editDataset" onchange="loadDatasetForEdit()">
+                        <option value="">新しいデータセットを作成</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label for="datasetName">データセット名:</label>
+                    <input type="text" id="datasetName" placeholder="例: 英単語基本500">
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3>カードを追加</h3>
+                <div class="input-group">
+                    <label for="cardFrontText">表面のテキスト:</label>
+                    <textarea id="cardFrontText" placeholder="例: apple"></textarea>
+                </div>
+                <div class="input-group">
+                    <label for="cardBackText">裏面のテキスト:</label>
+                    <textarea id="cardBackText" placeholder="例: りんご"></textarea>
+                </div>
+                <button class="btn" onclick="addCard()">カードを追加</button>
+            </div>
+            
+            <div class="card">
+                <h3>現在のカード一覧</h3>
+                <div id="currentCards" class="card-list"></div>
+                <div style="margin-top: 20px;">
+                    <button class="btn btn-success" onclick="saveDataset()">データセットを保存</button>
+                    <button class="btn btn-secondary" onclick="clearCurrentDataset()">クリア</button>
+                    <button class="btn btn-danger" onclick="clearCurrentDatasetFlags()" id="clearFlagsBtn" style="display: none;">このデータセットのフラグを削除</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 管理タブ -->
+        <div id="manage" class="tab-content">
+            <div class="card">
+                <h3>JSONファイルを読み込み</h3>
+                <div class="file-input">
+                    <input type="file" id="fileInput" accept=".json" onchange="loadJSONFile()">
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3>保存済みデータセット</h3>
+                <div id="savedDatasets"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // データ管理
+        let datasets = JSON.parse(localStorage.getItem('flashcard_datasets')) || [];
+        let currentDataset = { name: '', cards: [] };
+        let currentStudyDataset = null;
+        let editingDatasetIndex = -1; // 編集中のデータセットのインデックス（-1は新規作成）
+        let currentCardIndex = 0;
+        let isFlipped = false;
+        let filteredCards = [];
+        let activeFilters = new Set(['o', 'x', '!', 'none']); // デフォルトで全て選択
+        
+        // スワイプ操作用変数
+        let touchStartX = 0;
+        let touchStartY = 0;
+        let touchEndX = 0;
+        let touchEndY = 0;
+        let isSwipeActive = false;
+        
+        // 学習状態保存キー
+        function getStudyStateKey(datasetName) {
+            return `flashcard_study_state_${datasetName}`;
+        }
+        
+        // 学習状態保存
+        function saveStudyState() {
+            if (!currentStudyDataset) return;
+            
+            const state = {
+                currentCardIndex,
+                isFlipped,
+                activeFilters: Array.from(activeFilters),
+                timestamp: Date.now()
+            };
+            
+            localStorage.setItem(getStudyStateKey(currentStudyDataset.name), JSON.stringify(state));
+        }
+        
+        // 学習状態復元
+        function loadStudyState() {
+            if (!currentStudyDataset) return false;
+            
+            const stateStr = localStorage.getItem(getStudyStateKey(currentStudyDataset.name));
+            if (!stateStr) return false;
+            
+            try {
+                const state = JSON.parse(stateStr);
+                currentCardIndex = state.currentCardIndex || 0;
+                isFlipped = state.isFlipped || false;
+                activeFilters = new Set(state.activeFilters || ['o', 'x', '!', 'none']);
+                return true;
+            } catch (error) {
+                return false;
+            }
+        }
+
+        // PWA登録
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js');
+            
+            // Service Workerからのメッセージを受信
+            navigator.serviceWorker.addEventListener('message', event => {
+                if (event.data.type === 'UPDATE_AVAILABLE') {
+                    handleUpdateAvailable(event.data.version);
+                }
+            });
+        }
+        
+        // アップデート利用可能時の処理
+        function handleUpdateAvailable(version) {
+            if (confirm(`新しいバージョン（${version}）が利用可能です。アップデートしますか？`)) {
+                // アップデートを実行
+                location.reload();
+            }
+        }
+
+        // タブ切り替え
+        function showTab(tabName) {
+            // すべてのタブを非表示
+            const tabs = document.querySelectorAll('.tab-content');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            
+            const navTabs = document.querySelectorAll('.nav-tab');
+            navTabs.forEach(tab => tab.classList.remove('active'));
+            
+            // 選択されたタブを表示
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+            
+            // データセット選択肢を更新
+            if (tabName === 'study') {
+                updateStudyDatasetOptions();
+            } else if (tabName === 'manage') {
+                updateSavedDatasets();
+            }
+        }
+
+        // アラート表示
+        function showAlert(message, type = 'success') {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.textContent = message;
+            
+            document.body.appendChild(alertDiv);
+            
+            setTimeout(() => {
+                alertDiv.remove();
+            }, 3000);
+        }
+
+        // カード追加
+        function addCard() {
+            const frontText = document.getElementById('cardFrontText').value.trim();
+            const backText = document.getElementById('cardBackText').value.trim();
+            
+            if (!frontText || !backText) {
+                showAlert('表面と裏面の両方にテキストを入力してください', 'error');
+                return;
+            }
+            
+            currentDataset.cards.push({
+                front: frontText,
+                back: backText,
+                flag: null
+            });
+            
+            document.getElementById('cardFrontText').value = '';
+            document.getElementById('cardBackText').value = '';
+            
+            updateCurrentCardsList();
+            showAlert('カードを追加しました');
+        }
+
+        // 現在のカード一覧更新
+        function updateCurrentCardsList() {
+            const container = document.getElementById('currentCards');
+            container.innerHTML = '';
+            
+            if (currentDataset.cards.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #666;">カードがありません</p>';
+                return;
+            }
+            
+            currentDataset.cards.forEach((card, index) => {
+                const cardDiv = document.createElement('div');
+                cardDiv.className = 'card-item';
+                cardDiv.innerHTML = `
+                    <h4>カード ${index + 1}</h4>
+                    <div id="card-display-${index}">
+                        <p><strong>表面:</strong> ${card.front}</p>
+                        <p><strong>裏面:</strong> ${card.back}</p>
+                        <button class="btn btn-primary" onclick="editCard(${index})">編集</button>
+                        <button class="btn btn-danger" onclick="removeCard(${index})">削除</button>
+                    </div>
+                    <div id="card-edit-${index}" style="display: none;">
+                        <div class="input-group">
+                            <label>表面のテキスト:</label>
+                            <textarea id="edit-front-${index}">${card.front}</textarea>
+                        </div>
+                        <div class="input-group">
+                            <label>裏面のテキスト:</label>
+                            <textarea id="edit-back-${index}">${card.back}</textarea>
+                        </div>
+                        <button class="btn btn-success" onclick="saveCardEdit(${index})">保存</button>
+                        <button class="btn btn-secondary" onclick="cancelCardEdit(${index})">キャンセル</button>
+                    </div>
+                `;
+                container.appendChild(cardDiv);
+            });
+        }
+
+        // カード削除
+        function removeCard(index) {
+            currentDataset.cards.splice(index, 1);
+            updateCurrentCardsList();
+            showAlert('カードを削除しました');
+        }
+
+        // カード編集開始
+        function editCard(index) {
+            document.getElementById(`card-display-${index}`).style.display = 'none';
+            document.getElementById(`card-edit-${index}`).style.display = 'block';
+        }
+
+        // カード編集保存
+        function saveCardEdit(index) {
+            const front = document.getElementById(`edit-front-${index}`).value.trim();
+            const back = document.getElementById(`edit-back-${index}`).value.trim();
+            
+            if (!front || !back) {
+                showAlert('表面と裏面の両方を入力してください', 'error');
+                return;
+            }
+            
+            const existingFlag = currentDataset.cards[index].flag || null;
+            currentDataset.cards[index] = { front, back, flag: existingFlag };
+            updateCurrentCardsList();
+            showAlert('カードを更新しました');
+        }
+
+        // カード編集キャンセル
+        function cancelCardEdit(index) {
+            // 元の値に戻す
+            const card = currentDataset.cards[index];
+            document.getElementById(`edit-front-${index}`).value = card.front;
+            document.getElementById(`edit-back-${index}`).value = card.back;
+            
+            // 表示を戻す
+            document.getElementById(`card-display-${index}`).style.display = 'block';
+            document.getElementById(`card-edit-${index}`).style.display = 'none';
+        }
+
+        // 既存データセットを編集用に読み込み
+        function loadDatasetForEdit() {
+            const select = document.getElementById('editDataset');
+            const index = parseInt(select.value);
+            const clearFlagsBtn = document.getElementById('clearFlagsBtn');
+            
+            if (isNaN(index)) {
+                // 新規作成
+                editingDatasetIndex = -1;
+                currentDataset = { name: '', cards: [] };
+                document.getElementById('datasetName').value = '';
+                document.getElementById('createTitle').textContent = '新しいデータセットを作成';
+                clearFlagsBtn.style.display = 'none';
+                updateCurrentCardsList();
+                return;
+            }
+            
+            // 既存データセットを編集
+            editingDatasetIndex = index;
+            const dataset = datasets[index];
+            // フラグフィールドがない古いデータの互換性を保つ
+            const cardsWithFlags = dataset.cards.map(card => ({
+                front: card.front,
+                back: card.back,
+                flag: card.flag || null
+            }));
+            currentDataset = { name: dataset.name, cards: cardsWithFlags };
+            document.getElementById('datasetName').value = dataset.name;
+            document.getElementById('createTitle').textContent = `データセット「${dataset.name}」を編集`;
+            
+            // フラグがあるカードが存在する場合のみボタンを表示
+            const hasFlags = cardsWithFlags.some(card => card.flag);
+            clearFlagsBtn.style.display = hasFlags ? 'inline-block' : 'none';
+            
+            updateCurrentCardsList();
+        }
+
+        // 作成タブの選択肢を更新
+        function updateEditDatasetOptions() {
+            const select = document.getElementById('editDataset');
+            const currentValue = select.value;
+            select.innerHTML = '<option value="">新しいデータセットを作成</option>';
+            
+            datasets.forEach((dataset, index) => {
+                const option = document.createElement('option');
+                option.value = index;
+                option.textContent = `${dataset.name} (${dataset.cards.length}カード)`;
+                select.appendChild(option);
+            });
+            
+            // 選択状態を復元
+            select.value = currentValue;
+        }
+
+        // データセット保存
+        function saveDataset() {
+            const name = document.getElementById('datasetName').value.trim();
+            
+            if (!name) {
+                showAlert('データセット名を入力してください', 'error');
+                return;
+            }
+            
+            if (currentDataset.cards.length === 0) {
+                showAlert('カードを追加してください', 'error');
+                return;
+            }
+            
+            if (editingDatasetIndex >= 0) {
+                // 既存データセットを編集中
+                datasets[editingDatasetIndex] = { name, cards: [...currentDataset.cards] };
+            } else {
+                // 新規作成
+                const existingIndex = datasets.findIndex(d => d.name === name);
+                if (existingIndex !== -1) {
+                    if (!confirm('同じ名前のデータセットが存在します。置き換えますか？')) {
+                        return;
+                    }
+                    datasets[existingIndex] = { name, cards: [...currentDataset.cards] };
+                } else {
+                    datasets.push({ name, cards: [...currentDataset.cards] });
+                }
+            }
+            
+            localStorage.setItem('flashcard_datasets', JSON.stringify(datasets));
+            
+            // JSONファイルとしてダウンロード
+            downloadDataset({ name, cards: currentDataset.cards });
+            
+            showAlert('データセットを保存しました');
+            clearCurrentDataset();
+            updateSavedDatasets();
+            updateStudyDatasetOptions();
+            updateEditDatasetOptions();
+        }
+
+        // データセットクリア
+        function clearCurrentDataset() {
+            currentDataset = { name: '', cards: [] };
+            editingDatasetIndex = -1;
+            document.getElementById('datasetName').value = '';
+            document.getElementById('editDataset').value = '';
+            document.getElementById('createTitle').textContent = '新しいデータセットを作成';
+            updateCurrentCardsList();
+        }
+
+        // データセットダウンロード
+        function downloadDataset(dataset) {
+            const dataStr = JSON.stringify(dataset, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(dataBlob);
+            
+            // 現在の日時をyyyyMMddhhmmフォーマットで取得
+            const now = new Date();
+            const timestamp = now.getFullYear().toString() +
+                            (now.getMonth() + 1).toString().padStart(2, '0') +
+                            now.getDate().toString().padStart(2, '0') +
+                            now.getHours().toString().padStart(2, '0') +
+                            now.getMinutes().toString().padStart(2, '0');
+            
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `${dataset.name}_${timestamp}.json`;
+            link.click();
+            
+            URL.revokeObjectURL(url);
+        }
+
+        // JSONファイル読み込み
+        function loadJSONFile() {
+            const fileInput = document.getElementById('fileInput');
+            const file = fileInput.files[0];
+            
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const dataset = JSON.parse(e.target.result);
+                    
+                    // データ形式検証
+                    if (!dataset.name || !dataset.cards || !Array.isArray(dataset.cards)) {
+                        throw new Error('無効なデータ形式です');
+                    }
+                    
+                    // フラグフィールドがない古いデータの互換性を保つ
+                    dataset.cards = dataset.cards.map(card => ({
+                        front: card.front,
+                        back: card.back,
+                        flag: card.flag || null
+                    }));
+                    
+                    // 既存のデータセットを置き換えるか確認
+                    const existingIndex = datasets.findIndex(d => d.name === dataset.name);
+                    if (existingIndex !== -1) {
+                        if (!confirm('同じ名前のデータセットが存在します。置き換えますか？')) {
+                            return;
+                        }
+                        datasets[existingIndex] = dataset;
+                    } else {
+                        datasets.push(dataset);
+                    }
+                    
+                    localStorage.setItem('flashcard_datasets', JSON.stringify(datasets));
+                    updateSavedDatasets();
+                    showAlert('データセットを読み込みました');
+                    
+                } catch (error) {
+                    showAlert('JSONファイルの読み込みに失敗しました: ' + error.message, 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // 保存済みデータセット更新
+        function updateSavedDatasets() {
+            const container = document.getElementById('savedDatasets');
+            container.innerHTML = '';
+            
+            if (datasets.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #666;">保存されたデータセットがありません</p>';
+                return;
+            }
+            
+            datasets.forEach((dataset, index) => {
+                const datasetDiv = document.createElement('div');
+                datasetDiv.className = 'card-item';
+                datasetDiv.innerHTML = `
+                    <h4>${dataset.name}</h4>
+                    <p>カード数: ${dataset.cards.length}</p>
+                    <button class="btn" onclick="downloadDataset(datasets[${index}])">ダウンロード</button>
+                    <button class="btn btn-danger" onclick="deleteDataset(${index})">削除</button>
+                `;
+                container.appendChild(datasetDiv);
+            });
+        }
+
+        // データセット削除
+        function deleteDataset(index) {
+            if (!confirm('このデータセットを削除しますか？')) return;
+            
+            datasets.splice(index, 1);
+            localStorage.setItem('flashcard_datasets', JSON.stringify(datasets));
+            updateSavedDatasets();
+            updateStudyDatasetOptions();
+            showAlert('データセットを削除しました');
+        }
+
+        // 学習用データセット選択肢更新
+        function updateStudyDatasetOptions() {
+            const select = document.getElementById('studyDataset');
+            select.innerHTML = '<option value="">データセットを選択してください</option>';
+            
+            datasets.forEach((dataset, index) => {
+                const option = document.createElement('option');
+                option.value = index;
+                option.textContent = `${dataset.name} (${dataset.cards.length}カード)`;
+                select.appendChild(option);
+            });
+        }
+
+        // 学習データセット読み込み
+        function loadStudyDataset() {
+            const select = document.getElementById('studyDataset');
+            const index = select.value;
+            
+            if (index === '') {
+                document.getElementById('studyArea').style.display = 'none';
+                return;
+            }
+            
+            currentStudyDataset = datasets[index];
+            // フラグフィールドがない古いデータの互換性を保つ
+            currentStudyDataset.cards = currentStudyDataset.cards.map(card => ({
+                front: card.front,
+                back: card.back,
+                flag: card.flag || null
+            }));
+            
+            // 保存された状態を復元、なければデフォルト
+            const stateLoaded = loadStudyState();
+            if (!stateLoaded) {
+                activeFilters = new Set(['o', 'x', '!', 'none']);
+                currentCardIndex = 0;
+                isFlipped = false;
+            }
+            
+            updateFilterDisplay();
+            applyFilters();
+            
+            // カードインデックスをフィルター結果に合わせて調整
+            if (currentCardIndex >= filteredCards.length) {
+                currentCardIndex = Math.max(0, filteredCards.length - 1);
+            }
+            
+            // カードを表面に戻す
+            const flashcard = document.getElementById('flashcard');
+            if (isFlipped) {
+                flashcard.classList.add('flipped');
+            } else {
+                flashcard.classList.remove('flipped');
+            }
+            
+            document.getElementById('studyArea').style.display = 'block';
+            updateStudyCard();
+        }
+
+        // 学習カード更新
+        function updateStudyCard() {
+            if (!currentStudyDataset || filteredCards.length === 0) return;
+            
+            const card = filteredCards[currentCardIndex];
+            
+            // コンテンツを更新（フラグ表示の既存要素はそのまま保持）
+            const cardFrontElement = document.getElementById('cardFront');
+            const cardBackElement = document.getElementById('cardBack');
+            
+            // テキストコンテンツのみを更新し、フラグ表示要素は保持
+            const frontTextNodes = Array.from(cardFrontElement.childNodes).filter(node => node.nodeType === Node.TEXT_NODE || (node.nodeType === Node.ELEMENT_NODE && !node.classList.contains('card-flag-display')));
+            const backTextNodes = Array.from(cardBackElement.childNodes).filter(node => node.nodeType === Node.TEXT_NODE || (node.nodeType === Node.ELEMENT_NODE && !node.classList.contains('card-flag-display')));
+            
+            // テキストノードとフラグ以外の要素を削除
+            frontTextNodes.forEach(node => node.remove());
+            backTextNodes.forEach(node => node.remove());
+            
+            // 新しいテキストを追加（フラグ表示の前に）
+            const frontFlagElement = cardFrontElement.querySelector('.card-flag-display');
+            const backFlagElement = cardBackElement.querySelector('.card-flag-display');
+            
+            if (frontFlagElement) {
+                cardFrontElement.insertBefore(document.createTextNode(card.front), frontFlagElement);
+            } else {
+                cardFrontElement.textContent = card.front;
+            }
+            
+            if (backFlagElement) {
+                cardBackElement.insertBefore(document.createTextNode(card.back), backFlagElement);
+            } else {
+                cardBackElement.textContent = card.back;
+            }
+            
+            // フラグ表示更新
+            updateCardFlagDisplay(card.flag);
+            
+            // 進捗更新
+            updateProgress();
+        }
+
+        // 進捗更新
+        function updateProgress() {
+            if (!currentStudyDataset || filteredCards.length === 0) return;
+            
+            const progress = ((currentCardIndex + 1) / filteredCards.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+            document.getElementById('progressText').textContent = 
+                `${currentCardIndex + 1} / ${filteredCards.length} カード (全${currentStudyDataset.cards.length}中)`;
+        }
+
+        // カード反転
+        function flipCard() {
+            const flashcard = document.getElementById('flashcard');
+            flashcard.classList.toggle('flipped');
+            isFlipped = !isFlipped;
+            saveStudyState();
+        }
+        
+        // カードクリック処理（スワイプとの判別）
+        function handleCardClick() {
+            if (!isSwipeActive) {
+                flipCard();
+            }
+        }
+        
+        // スワイプ検知関数
+        function handleSwipe() {
+            const deltaX = touchEndX - touchStartX;
+            const deltaY = touchEndY - touchStartY;
+            const minSwipeDistance = 50;
+            
+            // 横スワイプが縦スワイプより大きい場合のみ処理
+            if (Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > minSwipeDistance) {
+                if (deltaX > 0) {
+                    // 右スワイプ：前のカード
+                    prevCard();
+                } else {
+                    // 左スワイプ：次のカード
+                    nextCard();
+                }
+                isSwipeActive = true;
+                
+                // スワイプ状態をリセット（クリックとの競合を防ぐ）
+                setTimeout(() => {
+                    isSwipeActive = false;
+                }, 300);
+            }
+        }
+
+        // 前のカード
+        function prevCard() {
+            if (!currentStudyDataset || filteredCards.length === 0 || currentCardIndex <= 0) return;
+            // カードを表面に戻してからインデックスを変更
+            const flashcard = document.getElementById('flashcard');
+            if (isFlipped) {
+                flashcard.classList.remove('flipped');
+                isFlipped = false;
+                // フリップアニメーションが完了してからカードを切り替え
+                setTimeout(() => {
+                    currentCardIndex--;
+                    updateStudyCard();
+                    saveStudyState();
+                }, 300);
+            } else {
+                currentCardIndex--;
+                updateStudyCard();
+                saveStudyState();
+            }
+        }
+
+        // 次のカード
+        function nextCard() {
+            if (!currentStudyDataset || filteredCards.length === 0 || currentCardIndex >= filteredCards.length - 1) return;
+            // カードを表面に戻してからインデックスを変更
+            const flashcard = document.getElementById('flashcard');
+            if (isFlipped) {
+                flashcard.classList.remove('flipped');
+                isFlipped = false;
+                // フリップアニメーションが完了してからカードを切り替え
+                setTimeout(() => {
+                    currentCardIndex++;
+                    updateStudyCard();
+                    saveStudyState();
+                }, 300);
+            } else {
+                currentCardIndex++;
+                updateStudyCard();
+                saveStudyState();
+            }
+        }
+
+        // カードシャッフル
+        function shuffleCards() {
+            if (!currentStudyDataset || filteredCards.length === 0) return;
+            
+            for (let i = filteredCards.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [filteredCards[i], filteredCards[j]] = 
+                [filteredCards[j], filteredCards[i]];
+            }
+            
+            currentCardIndex = 0;
+            isFlipped = false;
+            document.getElementById('flashcard').classList.remove('flipped');
+            updateStudyCard();
+            saveStudyState();
+            showAlert('カードをシャッフルしました');
+        }
+
+        // 学習リセット
+        function resetStudy() {
+            if (!currentStudyDataset) return;
+            
+            // フィルターを再適用してカードを整理
+            applyFilters();
+            currentCardIndex = 0;
+            isFlipped = false;
+            document.getElementById('flashcard').classList.remove('flipped');
+            updateStudyCard();
+            saveStudyState();
+            showAlert('最初のカードに戻りました');
+        }
+
+        // フラグ関連機能
+        function setCardFlag(flag) {
+            if (!currentStudyDataset || filteredCards.length === 0) return;
+            
+            const currentCard = filteredCards[currentCardIndex];
+            // 元のデータセットのカードを更新
+            const originalCardIndex = currentStudyDataset.cards.findIndex(card => 
+                card.front === currentCard.front && card.back === currentCard.back
+            );
+            
+            if (originalCardIndex !== -1) {
+                currentStudyDataset.cards[originalCardIndex].flag = flag;
+                filteredCards[currentCardIndex].flag = flag;
+                
+                // localStorageに保存
+                const datasetIndex = datasets.findIndex(d => d.name === currentStudyDataset.name);
+                if (datasetIndex !== -1) {
+                    datasets[datasetIndex] = currentStudyDataset;
+                    localStorage.setItem('flashcard_datasets', JSON.stringify(datasets));
+                }
+                
+                updateCardFlagDisplay(flag);
+                saveStudyState();
+            }
+        }
+        
+        function clearCardFlag() {
+            setCardFlag(null);
+        }
+        
+        function updateCardFlagDisplay(flag) {
+            let frontFlag = document.getElementById('cardFlagFront');
+            let backFlag = document.getElementById('cardFlagBack');
+            
+            // フラグ表示要素が存在しない場合は作成
+            if (!frontFlag) {
+                frontFlag = document.createElement('div');
+                frontFlag.id = 'cardFlagFront';
+                frontFlag.className = 'card-flag-display';
+                document.getElementById('cardFront').appendChild(frontFlag);
+            }
+            
+            if (!backFlag) {
+                backFlag = document.createElement('div');
+                backFlag.id = 'cardFlagBack';
+                backFlag.className = 'card-flag-display';
+                document.getElementById('cardBack').appendChild(backFlag);
+            }
+            
+            if (flag) {
+                const flagText = flag === 'o' ? '○' : flag === 'x' ? '×' : '!';
+                const flagClass = flag === 'o' ? 'flag-o' : flag === 'x' ? 'flag-x' : 'flag-exclamation';
+                
+                frontFlag.textContent = flagText;
+                backFlag.textContent = flagText;
+                frontFlag.className = `card-flag-display ${flagClass}`;
+                backFlag.className = `card-flag-display ${flagClass}`;
+                frontFlag.style.display = 'flex';
+                backFlag.style.display = 'flex';
+            } else {
+                frontFlag.style.display = 'none';
+                backFlag.style.display = 'none';
+            }
+        }
+        
+        function toggleFilter(flag) {
+            if (activeFilters.has(flag)) {
+                activeFilters.delete(flag);
+            } else {
+                activeFilters.add(flag);
+            }
+            updateFilterDisplay();
+            applyFilters();
+            
+            // フィルター変更時にカードインデックスを調整
+            if (currentCardIndex >= filteredCards.length) {
+                currentCardIndex = Math.max(0, filteredCards.length - 1);
+            }
+            
+            // フィルター適用後にカードを更新
+            if (filteredCards.length > 0) {
+                updateStudyCard();
+            }
+            saveStudyState();
+        }
+        
+        function clearFilters() {
+            activeFilters = new Set(['o', 'x', '!', 'none']);
+            updateFilterDisplay();
+            applyFilters();
+            
+            // フィルタークリア時にカードインデックスを調整
+            if (currentCardIndex >= filteredCards.length) {
+                currentCardIndex = Math.max(0, filteredCards.length - 1);
+            }
+            
+            // フィルター適用後にカードを更新
+            if (filteredCards.length > 0) {
+                updateStudyCard();
+            }
+            saveStudyState();
+        }
+        
+        function updateFilterDisplay() {
+            const filterO = document.getElementById('filterO');
+            const filterX = document.getElementById('filterX');
+            const filterExclamation = document.getElementById('filterExclamation');
+            const filterNone = document.getElementById('filterNone');
+            
+            // アクティブなフィルターにはactiveクラスを付与
+            filterO.classList.toggle('active', activeFilters.has('o'));
+            filterO.classList.toggle('inactive', !activeFilters.has('o'));
+            
+            filterX.classList.toggle('active', activeFilters.has('x'));
+            filterX.classList.toggle('inactive', !activeFilters.has('x'));
+            
+            filterExclamation.classList.toggle('active', activeFilters.has('!'));
+            filterExclamation.classList.toggle('inactive', !activeFilters.has('!'));
+            
+            filterNone.classList.toggle('active', activeFilters.has('none'));
+            filterNone.classList.toggle('inactive', !activeFilters.has('none'));
+        }
+        
+        function applyFilters() {
+            if (!currentStudyDataset) return;
+            
+            filteredCards = currentStudyDataset.cards.filter(card => {
+                if (activeFilters.has('none') && !card.flag) return true;
+                if (activeFilters.has(card.flag)) return true;
+                return false;
+            });
+            
+            // 現在のカードインデックスを調整
+            if (currentCardIndex >= filteredCards.length) {
+                currentCardIndex = Math.max(0, filteredCards.length - 1);
+            }
+            
+            if (filteredCards.length > 0) {
+                updateStudyCard();
+            } else {
+                // フィルターに一致するカードがない場合
+                document.getElementById('cardFront').innerHTML = 'フィルターに一致するカードがありません';
+                document.getElementById('cardBack').innerHTML = 'フィルターを解除してください';
+                document.getElementById('cardFlagFront').style.display = 'none';
+                document.getElementById('cardFlagBack').style.display = 'none';
+                document.getElementById('progressFill').style.width = '0%';
+                document.getElementById('progressText').textContent = '0 / 0 カード';
+            }
+        }
+        
+        function clearCurrentDatasetFlags() {
+            if (!currentDataset || editingDatasetIndex === -1) {
+                showAlert('編集中のデータセットがありません', 'error');
+                return;
+            }
+            
+            if (!confirm('このデータセットの全てのフラグを削除しますか？')) return;
+            
+            // 現在編集中のデータセットのフラグをクリア
+            currentDataset.cards.forEach(card => {
+                card.flag = null;
+            });
+            
+            // 元のデータセットも更新
+            datasets[editingDatasetIndex].cards.forEach(card => {
+                card.flag = null;
+            });
+            
+            localStorage.setItem('flashcard_datasets', JSON.stringify(datasets));
+            
+            // ボタンを非表示
+            document.getElementById('clearFlagsBtn').style.display = 'none';
+            
+            // 現在の学習データセットが同じ場合は更新
+            if (currentStudyDataset && currentStudyDataset.name === currentDataset.name) {
+                currentStudyDataset.cards.forEach(card => {
+                    card.flag = null;
+                });
+                applyFilters();
+            }
+            
+            updateCurrentCardsList();
+            showAlert('このデータセットのフラグを削除しました');
+        }
+        
+        // スワイプイベントリスナー設定
+        function initSwipeListeners() {
+            const flashcard = document.getElementById('flashcard');
+            
+            // タッチイベント
+            flashcard.addEventListener('touchstart', (e) => {
+                touchStartX = e.changedTouches[0].screenX;
+                touchStartY = e.changedTouches[0].screenY;
+                isSwipeActive = false;
+            }, { passive: true });
+            
+            flashcard.addEventListener('touchend', (e) => {
+                touchEndX = e.changedTouches[0].screenX;
+                touchEndY = e.changedTouches[0].screenY;
+                handleSwipe();
+            }, { passive: true });
+            
+            // マウスイベント（デスクトップ用）
+            let isMouseDown = false;
+            
+            flashcard.addEventListener('mousedown', (e) => {
+                touchStartX = e.screenX;
+                touchStartY = e.screenY;
+                isMouseDown = true;
+                isSwipeActive = false;
+                e.preventDefault();
+            });
+            
+            flashcard.addEventListener('mouseup', (e) => {
+                if (isMouseDown) {
+                    touchEndX = e.screenX;
+                    touchEndY = e.screenY;
+                    handleSwipe();
+                    isMouseDown = false;
+                }
+            });
+            
+            flashcard.addEventListener('mouseleave', () => {
+                isMouseDown = false;
+            });
+        }
+        
+        // 初期化
+        updateSavedDatasets();
+        updateStudyDatasetOptions();
+        updateEditDatasetOptions();
+        updateCurrentCardsList();
+        initSwipeListeners();
+    </script>
+</body>
+</html>
